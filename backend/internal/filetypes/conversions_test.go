@@ -69,10 +69,12 @@ func TestMatchFindsWhatAListingConvertsAKindInto(t *testing.T) {
 	named, every := Match(convertSet(t), "docx", nil)
 	want := []string{
 		"convert -> pdf,epub,zip,tar,tar.gz,tar.zst,tar.xz,txt,md,html",
-		"convert -> png,jpg,gif,bmp,tiff,webp,ico,svg,qoi,ppm,tga needs ghostscript|imagemagick|poppler",
-		"convert -> avif,psd,dds,exr needs imagemagick",
 		"convert -> odt,rtf needs office",
-		"convert -> ps,eps needs ghostscript|poppler",
+		// Since filex-convert 0.2.6 ImageMagick reads no PDF (filex 0.63's
+		// policy): a page becomes a picture through poppler or Ghostscript,
+		// and ImageMagick only writes the formats nothing else does.
+		"convert -> png,jpg,gif,bmp,tiff,webp,ico,svg,qoi,ppm,tga,ps,eps needs ghostscript|poppler",
+		"convert -> avif,psd,dds,exr needs ghostscript+imagemagick|imagemagick+poppler",
 	}
 	if got := shorts(named.Roles); !reflect.DeepEqual(got, want) {
 		t.Errorf("convert on docx:\n got %q\nwant %q", got, want)
