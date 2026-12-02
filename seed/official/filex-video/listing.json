@@ -1,0 +1,14 @@
+{
+  "publisher": "brf-tech",
+  "categories": ["media"],
+  "summary": {
+    "en": "Plays videos in filex, including the ones the browser cannot play (a camera's 4:2:2 10-bit HEVC or H.264, ProRes, MXF, AVCHD, AVI, WMV): filex converts them on the server while you watch, on the graphics card when one works, and tone-maps HDR."
+  },
+  "description": "description.md",
+  "icon": "icon.png",
+  "screenshots": [
+    {"path": "screenshots/converted.png", "caption": {"en": "A 4:2:2 10-bit HEVC file, the kind many cameras record, converted on the server on the graphics card while it plays"}},
+    {"path": "screenshots/details.png", "caption": {"en": "The file's details: what it holds, how it plays and what can convert it"}},
+    {"path": "screenshots/as-is.png", "caption": {"en": "An MP4 the browser plays, streamed as it is"}}
+  ]
+}

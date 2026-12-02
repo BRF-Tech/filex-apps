@@ -49,6 +49,7 @@ repo_of() {
     filex-media-thumbs) echo BRF-Tech/filex-media-thumbs ;;
     filex-office-editor) echo BRF-Tech/filex-office-editor ;;
     filex-shortlink) echo BRF-Tech/filex-shortlink ;;
+    filex-video) echo BRF-Tech/filex-video ;;
     filex-lang-es) echo BRF-Tech/filex-lang-es ;;
     filex-lang-de) echo BRF-Tech/filex-lang-de ;;
     filex-lang-fr) echo BRF-Tech/filex-lang-fr ;;
