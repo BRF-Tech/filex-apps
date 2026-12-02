@@ -68,6 +68,7 @@ app_of() {
     filex-media-thumbs) echo media-thumbs ;;
     filex-office-editor) echo office-editor ;;
     filex-shortlink) echo shortlink ;;
+    filex-video) echo video ;;
     filex-lang-es) echo lang-es ;;
     filex-lang-de) echo lang-de ;;
     filex-lang-fr) echo lang-fr ;;
