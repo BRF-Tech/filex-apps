@@ -18,7 +18,8 @@
 #                        the same containers and volumes, on that machine
 #
 # Limits per container: FAPPS_PREPUSH_CPUS (default 3) and FAPPS_PREPUSH_MEMORY
-# (default 8g). Images: GO_IMAGE (golang:1.25), NODE_IMAGE
+# (default 8g), which is also --memory-swap: a container gets no swap on top
+# of it. Images: GO_IMAGE (golang:1.25), NODE_IMAGE
 # (node:22-bookworm-slim), GITLEAKS_IMAGE (ghcr.io/gitleaks/gitleaks:v8.28.0).
 #
 # Install: bash .githooks/install.sh. There is no skip switch in this script.
@@ -53,7 +54,7 @@ check() {
   local go_image=${GO_IMAGE:-golang:1.25}
   local node_image=${NODE_IMAGE:-node:22-bookworm-slim}
   local leaks_image=${GITLEAKS_IMAGE:-ghcr.io/gitleaks/gitleaks:v8.28.0}
-  local lim=(--cpus "${FAPPS_PREPUSH_CPUS:-3}" --memory "${FAPPS_PREPUSH_MEMORY:-8g}")
+  local lim=(--cpus "${FAPPS_PREPUSH_CPUS:-3}" --memory "${FAPPS_PREPUSH_MEMORY:-8g}" --memory-swap "${FAPPS_PREPUSH_MEMORY:-8g}")
   local rc=0 v
 
   if [ "$(git rev-parse --verify -q "$local_ref^{commit}" 2>/dev/null)" != "$local_sha" ]; then

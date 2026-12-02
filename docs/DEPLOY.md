@@ -439,8 +439,8 @@ the end-to-end stack never needs the network beyond the image registries.
 commit is cloned from a git bundle into a named Docker volume (the working tree is never mounted),
 then gitleaks runs over the pushed commits ([`.githooks/gitleaks.toml`](../.githooks/gitleaks.toml)),
 then `scripts/checks/go.sh` and `scripts/checks/web.sh`, one container at a time, each limited by
-`FAPPS_PREPUSH_CPUS` (default 3) and `FAPPS_PREPUSH_MEMORY` (default `8g`); the push goes ahead only if
-all pass. The caches stay in the named volumes `fapps-prepush-gomod`, `fapps-prepush-gocache` and
+`FAPPS_PREPUSH_CPUS` (default 3) and `FAPPS_PREPUSH_MEMORY` (default `8g`, also its `--memory-swap`, so
+no swap on top); the push goes ahead only if all pass. The caches stay in the named volumes `fapps-prepush-gomod`, `fapps-prepush-gocache` and
 `fapps-prepush-pnpm`; the commit's own volume is removed at the end. The images are `GO_IMAGE`
 (default `golang:1.25`), `NODE_IMAGE` (default `node:22-bookworm-slim`) and `GITLEAKS_IMAGE`.
 `FAPPS_PREPUSH_HOST=ssh:<host>` runs the same containers on another machine's Docker
