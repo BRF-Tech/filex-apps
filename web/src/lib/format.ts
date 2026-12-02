@@ -188,7 +188,9 @@ export function permissionKind(id: string): PermissionKind {
   // it makes beside filex's own (link_shortener), the app's own data.
   if (head === 'net' || head === 'ui-net' || head === 'network' || head === 'http' || head === 'public_routes' || head === 'link_shortener') return 'net';
   if (head === 'data') return 'data';
-  if (head === 'convert' || head === 'engine' || head === 'office' || head === 'office-engine') return 'convert';
+  // filex 0.63.0: a stream of a video, the file as it is or a conversion
+  // filex's ffmpeg makes (media:stream).
+  if (head === 'convert' || head === 'engine' || head === 'office' || head === 'office-engine' || head === 'media') return 'convert';
   if (head === 'ui' || head.startsWith('ui-')) return 'ui';
   return 'other';
 }

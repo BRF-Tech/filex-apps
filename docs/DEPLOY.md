@@ -166,6 +166,9 @@ one of the validators is checked on that one; the other reports `out_of_range`, 
 0.60 added `routes`, `setup` and `link_shortener` (an app that is set up after it is installed, with
 addresses of its own; the permissions `data`, `public_routes` and `link_shortener`, none derived): the
 store holds them to filex's own rules at the `manifest` check and shows them on the app's page.
+0.63 added streaming media: `media:stream`, declared (the app opens a stream of a video, the file as
+it is or a conversion by filex's ffmpeg), and `ui.media_stream` (the derived `ui:media-stream`: the
+app's interface may play those streams); the validator's comparison needs nothing new for either.
 
 ## The plugin validator
 
