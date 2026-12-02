@@ -346,7 +346,7 @@ func TestFileTypeSearchFindsDeclaredConversions(t *testing.T) {
 	}
 	for _, q := range []string{"docx", ".docx", "*.DOCX"} {
 		p = anon.types(t, "q="+url.QueryEscape(q))
-		want := []string{"convert:convert+convert+convert+convert+convert/every-action(convert)", "docs:open(edit)+action(to-pdf)"}
+		want := []string{"convert:convert+convert+convert+convert/every-action(convert)", "docs:open(edit)+action(to-pdf)"}
 		if got := p.lines(); !reflect.DeepEqual(got, want) || p.Total != 2 || p.FileTypes.Named != 2 {
 			t.Fatalf("%q: %v (total %d, named %d), want %v (named 2)", q, got, p.Total, p.FileTypes.Named, want)
 		}
@@ -355,7 +355,9 @@ func TestFileTypeSearchFindsDeclaredConversions(t *testing.T) {
 	if u.Ext != "docx" || u.AnyFile {
 		t.Fatalf("convert's docx use: %+v", u)
 	}
-	free, office := u.Roles[0], u.Roles[3]
+	// The roles as filetypes.TestMatchFindsWhatAListingConvertsAKindInto
+	// lists them: what needs nothing, ONLYOFFICE, then the pictures.
+	free, office := u.Roles[0], u.Roles[1]
 	if !reflect.DeepEqual(free.To, []string{"pdf", "epub", "zip", "tar", "tar.gz", "tar.zst", "tar.xz", "txt", "md", "html"}) || free.NeedsAny != nil {
 		t.Errorf("what needs nothing: %+v", free)
 	}
