@@ -2,13 +2,15 @@
   "publisher": "brf-tech",
   "categories": ["productivity"],
   "summary": {
-    "en": "Short addresses for filex's shares, file requests and uploads, and, if you allow it, for any web address: l.example.com/aB3x9kQ2z on the address, alphabet and length you choose at setup, with click counts."
+    "en": "Short addresses for filex's shares, file requests and uploads, and, if you allow it, for any web address: l.example.com/aB3x9kQ2z on the address, alphabet and length you choose at setup, or a code of your own (l.example.com/offer), with click counts."
   },
   "description": "description.md",
   "icon": "icon.png",
   "screenshots": [
     {"path": "screenshots/short-links.png", "caption": {"en": "The Short links page: your links, where each goes and its clicks"}},
+    {"path": "screenshots/own-code.png", "caption": {"en": "Get short link in the share dialog, with a code of your own (filex 0.64)"}},
     {"path": "screenshots/setup-guessing.png", "caption": {"en": "The setup wizard: how hard a code is to guess, with a 45-bit floor"}},
+    {"path": "screenshots/settings.png", "caption": {"en": "The app's settings: codes by hand, outside addresses and a new link's lifetime, changed without losing a link"}},
     {"path": "screenshots/app-page.png", "caption": {"en": "The app's page: its own data, public routes and the link-shortener role, and nothing else"}}
   ]
 }
