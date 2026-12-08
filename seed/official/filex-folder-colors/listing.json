@@ -1,0 +1,14 @@
+{
+  "publisher": "brf-tech",
+  "categories": ["productivity"],
+  "summary": {
+    "en": "Gives folders a color and an icon from their right-click menu: one of filex's icons or an SVG of your own, just for you or for everyone who sees the folder. filex keeps it and draws it the same in every view; nothing is written to the folder."
+  },
+  "description": "description.md",
+  "icon": "icon.png",
+  "screenshots": [
+    {"path": "screenshots/grid.png", "caption": {"en": "Folders in their own colors and icons in the grid with folder previews, one with an SVG of its own"}},
+    {"path": "screenshots/dialog.png", "caption": {"en": "Folder color…: who sees it, a color from the palette or a HEX value, and an icon"}},
+    {"path": "screenshots/list.png", "caption": {"en": "The same looks in the list, in the light theme"}}
+  ]
+}
