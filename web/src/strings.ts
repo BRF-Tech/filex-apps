@@ -1051,6 +1051,7 @@ export const S = {
     // 2 tag
     not_a_tag: 'This is a branch, not a tag. Submit a tag: a tag does not move after review.',
     tag_not_found: 'The repository has no such tag.',
+    tag_unusable: 'The tag does not lead to a commit the store can pin a version to. Tag a commit of the repository and submit that tag.',
     // 3 manifest
     manifest_missing: 'filex-app.json is not at the root of the repository at this tag.',
     manifest_unreadable: 'filex-app.json is not valid JSON.',

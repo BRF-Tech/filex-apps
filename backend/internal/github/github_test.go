@@ -32,6 +32,13 @@ const (
 	blobB = "2222222222222222222222222222222222222222"
 )
 
+// sha256Commit and sha256Tag are object ids of a SHA-256 repository
+// (`git init --object-format=sha256`): 64 hex digits instead of 40.
+var (
+	sha256Commit = strings.Repeat("5a", 32)
+	sha256Tag    = strings.Repeat("7b", 32)
+)
+
 const signCommit = "ac3fa19e20be574cde1a154dbfbe01f59c55d2d1"
 
 func recorded(t *testing.T, name string) []byte {
@@ -60,6 +67,15 @@ func newFake(t *testing.T) (*fakeGitHub, *Client) {
 		"/repos/o/nested/git/tags/bbbb":                                                []byte(`{"tag":"inner","sha":"bbbb","object":{"sha":"2222222222222222222222222222222222222222","type":"commit"}}`),
 		"/repos/o/tree/git/ref/tags/t":                                                 []byte(`{"ref":"refs/tags/t","object":{"sha":"3333333333333333333333333333333333333333","type":"tree"}}`),
 		"/repos/o/slash/git/ref/tags/release/1.0":                                      []byte(`{"ref":"refs/tags/release/1.0","object":{"sha":"4444444444444444444444444444444444444444","type":"commit"}}`),
+		"/repos/o/sha256/git/ref/tags/v1.0.0":                                          []byte(`{"ref":"refs/tags/v1.0.0","object":{"sha":"` + sha256Commit + `","type":"commit"}}`),
+		"/repos/o/sha256/git/ref/tags/v1.1.0":                                          []byte(`{"ref":"refs/tags/v1.1.0","object":{"sha":"` + sha256Tag + `","type":"tag"}}`),
+		"/repos/o/sha256/git/tags/" + sha256Tag:                                        []byte(`{"tag":"v1.1.0","sha":"` + sha256Tag + `","object":{"sha":"` + sha256Commit + `","type":"commit"},"verification":{"verified":true,"reason":"valid"}}`),
+		"/o/sha256/" + sha256Commit + "/filex-app.json":                                []byte(`{"name":"wide"}`),
+		"/repos/o/odd/git/ref/tags/short":                                              []byte(`{"ref":"refs/tags/short","object":{"sha":"abc1234","type":"commit"}}`),
+		"/repos/o/odd/git/ref/tags/between":                                            []byte(`{"ref":"refs/tags/between","object":{"sha":"` + strings.Repeat("a", 52) + `","type":"commit"}}`),
+		"/repos/o/odd/git/ref/tags/long":                                               []byte(`{"ref":"refs/tags/long","object":{"sha":"` + strings.Repeat("a", 65) + `","type":"commit"}}`),
+		"/repos/o/odd/git/ref/tags/loop":                                               []byte(`{"ref":"refs/tags/loop","object":{"sha":"eeee","type":"tag"}}`),
+		"/repos/o/odd/git/tags/eeee":                                                   []byte(`{"tag":"loop","sha":"eeee","object":{"sha":"eeee","type":"tag"}}`),
 		"/BRF-Tech/filex-sign/" + signCommit + "/filex-app.json":                       []byte(`{"name":"sign"}`),
 		"/BRF-Tech/filex-sign/" + signCommit + "/docs/README.md":                       []byte("# Sign\n"),
 		"/o/revoked/" + signCommit + "/f.json":                                         []byte(`{"read":"from the raw host"}`),
@@ -326,6 +342,41 @@ func TestResolveTag_PeelsAnnotatedTagsAndRefusesBranches(t *testing.T) {
 	for _, bad := range []string{"", "a..b", "a b", "x~1", "x^", "a:b"} {
 		if _, err := c.ResolveTag(ctx, "", "o", "light", bad); !errors.Is(err, ErrNotFound) {
 			t.Errorf("%q: %v", bad, err)
+		}
+	}
+}
+
+// A repository made with git's SHA-256 object format has 64-digit object ids:
+// lightweight and annotated tags resolve, and files are read at the commit
+// through both ways.
+func TestASHA256RepositoryIsReadLikeAnyOther(t *testing.T) {
+	_, c := newFake(t)
+	ctx := context.Background()
+	tag, err := c.ResolveTag(ctx, "", "o", "sha256", "v1.0.0")
+	if err != nil || tag.Commit != sha256Commit || tag.Annotated {
+		t.Errorf("lightweight = %+v, %v", tag, err)
+	}
+	tag, err = c.ResolveTag(ctx, "", "o", "sha256", "v1.1.0")
+	if err != nil || tag.Commit != sha256Commit || !tag.Annotated || !tag.Verified {
+		t.Errorf("annotated = %+v, %v", tag, err)
+	}
+	anon := New(Options{HTTP: c.http, APIURL: c.api, RawURL: c.raw, RetryWait: fastRetry})
+	for _, c := range []*Client{c, anon} {
+		f, err := c.FileAt(ctx, "o", "sha256", sha256Commit, "filex-app.json", 1024)
+		if err != nil || string(f.Bytes) != `{"name":"wide"}` || f.URL != c.raw+"/o/sha256/"+sha256Commit+"/filex-app.json" {
+			t.Errorf("file = %+v, %v", f, err)
+		}
+	}
+}
+
+// What GitHub answered about the tag is an answer, not an outage: trying the
+// same tag again gives the same one.
+func TestResolveTag_AnAnswerItCannotUseIsNotRetried(t *testing.T) {
+	_, c := newFake(t)
+	for _, at := range [][2]string{{"tree", "t"}, {"odd", "short"}, {"odd", "between"}, {"odd", "long"}, {"odd", "loop"}} {
+		_, err := c.ResolveTag(context.Background(), "", "o", at[0], at[1])
+		if !errors.Is(err, ErrTagUnusable) || Retryable(err) {
+			t.Errorf("%s: %v (retryable %v), want ErrTagUnusable", at[1], err, Retryable(err))
 		}
 	}
 }

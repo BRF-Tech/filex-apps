@@ -5,7 +5,7 @@ import { explainCode } from '@/lib/checkCodes';
 // and the validator's own (2026-10-03): each has a sentence of its own.
 const KNOWN = [
   'repo_private', 'repo_address', 'repo_permission', 'owner_mismatch', 'repo_archived',
-  'not_a_tag', 'tag_not_found',
+  'not_a_tag', 'tag_not_found', 'tag_unusable',
   'manifest_missing', 'manifest_unreadable', 'too_large', 'sha256_required', 'range_invalid',
   'consent_missing', 'consent_publisher', 'consent_invalid',
   'name_taken', 'name_reserved', 'repo_changed', 'version_exists', 'license_missing',

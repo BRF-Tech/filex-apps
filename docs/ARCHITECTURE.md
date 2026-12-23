@@ -135,10 +135,10 @@ on a plugin validator ([Storage plugins](#storage-plugins)).
 ## Data model
 
 The schema is the migrations in [`backend/migrations/`](../backend/migrations/), applied in order at
-start-up: [`0001_init.sql`](../backend/migrations/0001_init.sql) and the ten after it (`0002_guards`,
+start-up: [`0001_init.sql`](../backend/migrations/0001_init.sql) and the eleven after it (`0002_guards`,
 `0003_operator_import`, `0004_publisher_profile`, `0005_github_roles`, `0006_licensing`,
 `0007_file_types`, `0008_conversions`, `0009_instance_connections`, `0010_storage_plugins`,
-`0011_notifications`). In short:
+`0011_notifications`, `0012_sha256_commits`). In short:
 
 | Table | Holds | Notes |
 |---|---|---|
@@ -340,7 +340,7 @@ publisher and the reviewer see, with a machine code and a sentence.
 | # | Check | What | Fails with |
 |---|---|---|---|
 | 1 | `repo_access` | repository public, not archived; submitter has `admin`/`maintain` (a response without GitHub's `permissions` field is refused: fail closed); owner id = publisher's. **Runs synchronously in `POST /submissions`** with the submitter's own token (the backend compares the owner id); the background `Resolve` repeats the reads with an empty user token. GitHub's three answers are kept apart: a 404 is `repo_private` (private or gone), a refused token is `github_token_invalid` (the submitter's sign-in; their repository may well be public - BRF-Tech/filex#118) or `github_unavailable` (the store's own token, after the anonymous retry), and an address that is not `owner/name` is `repo_address` | `repo_private`, `repo_address`, `repo_permission`, `owner_mismatch`, `github_token_invalid`, `github_unavailable` |
-| 2 | `tag` | `ref` is a **tag** (branches are refused: they move); resolved to its commit (annotated tags peeled); GitHub's tag signature verification recorded (informational) | `not_a_tag`, `tag_not_found` |
+| 2 | `tag` | `ref` is a **tag** (branches are refused: they move); resolved to its commit (annotated tags peeled), a full SHA-1 or SHA-256 commit id (40 or 64 hex digits, as filex accepts); a tag that leads to neither fails at once as `tag_unusable`, it is not retried; GitHub's tag signature verification recorded (informational) | `not_a_tag`, `tag_not_found`, `tag_unusable` |
 | 3 | `manifest` | `filex-app.json` read **at the commit** (not the tag name), sha256 of the bytes, parsed leniently for name, version, kind, range, permissions, artifact addresses; the blocks of [setting an app up](#setting-an-app-up) (`routes`, `setup`, `link_shortener`, `user_permissions`) held to filex's own rules for them | `manifest_missing`, `manifest_unreadable`, `too_large` |
 | 4 | `consent` | `.filex-apps.json` at the commit, valid against the schema, names this publisher; every engine its `conversions` need is one the manifest asks for | `consent_missing`, `consent_publisher`, `consent_invalid` |
 | 5 | `policy` | **written by the backend against the database** (`internal/pipeline/policy.go`); the resolver does not produce it. Name: a new app must not take an existing or reserved name, a known app must keep its name, its repository id and its kind (`kind_changed`: an app, a language pack and a storage plugin never turn into one another; the approval and `UpdateAppListing` refuse it again); a name one edit away from a listed app is `warned`; version: valid semver, not already listed, higher than the newest unless marked a backport (`warned`); license: the one GitHub detects **at the tag's commit** (`GET /repos/{o}/{r}/license?ref=<commit>`), read right after the tag is resolved; when GitHub answers NOASSERTION there, the default branch's verdict is carried over only if the license file's blob at the commit is identical to the one that verdict judged (at most two extra calls, noted in the check data); none means `license_missing` | `name_taken`, `name_reserved`, `name_changed`, `repo_changed`, `publisher_changed`, `kind_changed`, `version_invalid`, `version_exists`, `license_missing` |
@@ -650,7 +650,8 @@ apps".
 `api/openapi.yaml` `Index`), following the earlier plan's K5 with these additions:
 
 - `keys[].status` (`active` / `next` / `retired`) for rotation;
-- `versions[].commit` (the tag's commit at approval) and `versions[].manifest.sig`;
+- `versions[].commit` (the tag's commit at approval: 40 hex digits, or 64 from a repository of git's
+  SHA-256 object format) and `versions[].manifest.sig`;
 - `icon` and `screenshots` point at this store's `/v1/media/<sha256>.<ext>`, never at GitHub;
 - `revoked` / `yanked` are always present (`null` when not), so a client never confuses "absent" with
   "not revoked";

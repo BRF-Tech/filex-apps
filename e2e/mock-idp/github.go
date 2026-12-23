@@ -333,7 +333,7 @@ func (g *gitHub) repoAPI(w http.ResponseWriter, r *http.Request, repo *Repo, log
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"sha": t.Commit, "html_url": g.webBase + "/" + repo.FullName + "/commit/" + t.Commit,
-			"commit": map[string]any{"message": "Release " + t.Name, "tree": map[string]any{"sha": fakeSHA("tree", repo.FullName, t.Name)}},
+			"commit": map[string]any{"message": "Release " + t.Name, "tree": map[string]any{"sha": repo.fakeSHA("tree", t.Name)}},
 		})
 	case len(rest) >= 1 && rest[0] == "contents":
 		ref := r.URL.Query().Get("ref")
@@ -355,7 +355,7 @@ func (g *gitHub) repoAPI(w http.ResponseWriter, r *http.Request, repo *Repo, log
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"type": "file", "encoding": "base64", "size": len(b), "name": p[strings.LastIndex(p, "/")+1:], "path": p,
-			"sha": blobSHA(b), "content": wrapBase64(base64.StdEncoding.EncodeToString(b)),
+			"sha": repo.blobSHA(b), "content": wrapBase64(base64.StdEncoding.EncodeToString(b)),
 			"download_url": g.rawBase + "/" + repo.FullName + "/" + t.Commit + "/" + p,
 			"html_url":     g.webBase + "/" + repo.FullName + "/blob/" + t.Commit + "/" + p,
 		})

@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"hash"
 	"image"
 	"image/color"
 	"image/png"
@@ -69,14 +70,17 @@ type RepoSpec struct {
 	Tags        []string `json:"tags"`
 	// Lightweight lists tags that are NOT annotated (GitHub answers a
 	// commit object for them instead of a tag object).
-	Lightweight []string          `json:"lightweight"`
-	Vars        map[string]string `json:"vars"`
+	Lightweight []string `json:"lightweight"`
+	// ObjectFormat is git's: "" or "sha1" gives 40-digit object ids,
+	// "sha256" 64-digit ones.
+	ObjectFormat string            `json:"object_format"`
+	Vars         map[string]string `json:"vars"`
 }
 
 // Tag is one tag of a repository, fully materialised.
 type Tag struct {
 	Name      string
-	Commit    string // 40 hex, derived from repo + tag
+	Commit    string // 40 or 64 hex (ObjectFormat), derived from repo + tag
 	TagObject string // annotated tags only
 	Files     map[string][]byte
 	Assets    map[string][]byte
@@ -139,9 +143,9 @@ func buildRepo(dir string, s RepoSpec) (*Repo, error) {
 		for k, v := range s.Vars {
 			vars[k] = v
 		}
-		t := &Tag{Name: name, Commit: fakeSHA("commit", r.FullName, name), Files: map[string][]byte{}, Assets: map[string][]byte{}}
+		t := &Tag{Name: name, Commit: r.fakeSHA("commit", name), Files: map[string][]byte{}, Assets: map[string][]byte{}}
 		if !light[name] {
-			t.TagObject = fakeSHA("tag", r.FullName, name)
+			t.TagObject = r.fakeSHA("tag", name)
 		}
 		assets, err := readTree(filepath.Join(tdir, "release"), true)
 		if err != nil {
@@ -301,16 +305,25 @@ func substitute(b []byte, vars, sums map[string]string) []byte {
 	})
 }
 
-// fakeSHA is a stable 40-hex id: the same repo and tag give the same commit
+// newHash is the hash of the repository's object format.
+func (r *Repo) newHash() hash.Hash {
+	if r.ObjectFormat == "sha256" {
+		return sha256.New()
+	}
+	return sha1.New()
+}
+
+// fakeSHA is a stable object id: the same repo and tag give the same commit
 // in every run and in every process of the stack.
-func fakeSHA(kind, repo, tag string) string {
-	h := sha1.Sum([]byte(kind + "\x00" + strings.ToLower(repo) + "\x00" + tag))
-	return hex.EncodeToString(h[:])
+func (r *Repo) fakeSHA(kind, tag string) string {
+	h := r.newHash()
+	h.Write([]byte(kind + "\x00" + strings.ToLower(r.FullName) + "\x00" + tag))
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 // blobSHA is git's id for a file's bytes (what the contents API calls sha).
-func blobSHA(b []byte) string {
-	h := sha1.New()
+func (r *Repo) blobSHA(b []byte) string {
+	h := r.newHash()
 	fmt.Fprintf(h, "blob %d\x00", len(b))
 	h.Write(b)
 	return hex.EncodeToString(h.Sum(nil))

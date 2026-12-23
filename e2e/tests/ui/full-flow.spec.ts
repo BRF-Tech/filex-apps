@@ -432,9 +432,12 @@ async function publisherStatus(request: APIRequestContext, publisherId: string) 
   return ((await r.json()).items as any[]).find((p) => p.id === publisherId)?.status ?? 'absent';
 }
 
-/** The commit the mock gives a tag (e2e/mock-idp fakeSHA): what the store must record. */
+/**
+ * The commit the mock gives a tag (e2e/mock-idp fakeSHA): what the store must record. The language
+ * packs are repositories of git's SHA-256 object format (fixtures/repos.json `object_format`).
+ */
 function fixtureCommit(repo: string, tag: string) {
-  return createHash('sha1').update(`commit\0${repo.toLowerCase()}\0${tag}`).digest('hex');
+  return createHash(repo.endsWith('/lang-e2e') ? 'sha256' : 'sha1').update(`commit\0${repo.toLowerCase()}\0${tag}`).digest('hex');
 }
 
 /** Fetches the index and its signature, checks it with the active index key. */

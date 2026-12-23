@@ -44,6 +44,7 @@ const (
 	CodeRepoPermission  = "repo_permission"
 	CodeNotATag         = "not_a_tag"
 	CodeTagNotFound     = "tag_not_found"
+	CodeTagUnusable     = "tag_unusable"
 	CodeManifestMissing = "manifest_missing"
 	CodeManifestBad     = "manifest_unreadable"
 	CodeTooLarge        = "too_large"
@@ -282,6 +283,8 @@ func (x *run) tag() (bool, error) {
 			return failed(CodeNotATag, x.req.Ref+" is a branch; submit a tag (a branch moves, a listed version must not)", nil)
 		case errors.Is(err, github.ErrNotFound):
 			return failed(CodeTagNotFound, "no tag "+x.req.Ref+" in "+x.owner+"/"+x.name, nil)
+		case errors.Is(err, github.ErrTagUnusable):
+			return failed(CodeTagUnusable, err.Error(), nil)
 		case err != nil && retryable(err):
 			return "", "", "", nil, err
 		case err != nil:

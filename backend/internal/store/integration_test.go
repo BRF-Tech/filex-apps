@@ -206,6 +206,41 @@ func TestApprovedVersionsAndIndexReleasesAreImmutable(t *testing.T) {
 	}
 }
 
+// 0012: a version's commit is a full git object id, SHA-1 (40 hex digits)
+// or SHA-256 (64), and nothing else.
+func TestAVersionsCommitIsASHA1OrSHA256ObjectID(t *testing.T) {
+	ctx := context.Background()
+	pool := dbtest.Migrated(t)
+	pub, app, v := fixture(t, pool)
+	insert := func(version, commit string) error {
+		return db.InTx(ctx, pool, func(tx pgx.Tx) error {
+			sub, err := store.InsertSubmission(ctx, tx, pub.ID, 1, "alice/hello", "v"+version, "")
+			if err != nil {
+				return err
+			}
+			n := v
+			n.SubmissionID, n.Version, n.Ref, n.Commit = sub, version, "v"+version, commit
+			_, err = store.InsertVersion(ctx, tx, n)
+			return err
+		})
+	}
+	wide := strings.Repeat("5a", 32)
+	if err := insert("2.0.0", wide); err != nil {
+		t.Fatalf("a SHA-256 commit: %v", err)
+	}
+	if got, err := store.GetVersion(ctx, pool, app.ID, "2.0.0"); err != nil || got.Commit != wide {
+		t.Fatalf("read back %q, %v", got.Commit, err)
+	}
+	if got, err := store.GetVersion(ctx, pool, app.ID, "1.0.0"); err != nil || got.Commit != v.Commit {
+		t.Fatalf("the SHA-1 version: %q, %v", got.Commit, err)
+	}
+	for _, bad := range []string{"", strings.Repeat("a", 39), strings.Repeat("a", 41), strings.Repeat("a", 63), strings.Repeat("a", 65), strings.Repeat("A", 64), strings.Repeat("g", 64)} {
+		if err := insert("3.0.0", bad); err == nil || !strings.Contains(err.Error(), "app_versions_commit_sha_check") {
+			t.Errorf("commit %q: %v, want the check constraint", bad, err)
+		}
+	}
+}
+
 func TestJobQueueClaimsEachJobOnce(t *testing.T) {
 	ctx := context.Background()
 	pool := dbtest.Migrated(t)

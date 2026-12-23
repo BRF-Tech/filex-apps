@@ -1366,6 +1366,8 @@ export interface components {
         Text: {
             [key: string]: string;
         };
+        /** @description A full git commit id, lower-case hex - 40 digits (SHA-1), or 64 in a repository of git's SHA-256 object format. */
+        GitCommit: string;
         Sha256: string;
         /** @description filex's manifest name rule. */
         AppName: string;
@@ -1464,7 +1466,7 @@ export interface components {
             version: string;
             /** @description The tag. */
             ref: string;
-            commit: string;
+            commit: components["schemas"]["GitCommit"];
             /** @description The manifest's filex range (`>=0.49.0`); empty = any. */
             filex: string;
             /** Format: date */
@@ -1759,7 +1761,7 @@ export interface components {
             yanked: components["schemas"]["Withdrawal"] | null;
         };
         VersionDetail: components["schemas"]["VersionSummary"] & {
-            commit: string;
+            commit: components["schemas"]["GitCommit"];
             manifest: components["schemas"]["IndexArtifact"];
             wasm?: components["schemas"]["IndexArtifact"];
             ui?: components["schemas"]["IndexArtifact"];
@@ -2038,7 +2040,7 @@ export interface components {
             owner_id?: number;
             owner_type?: string;
             ref?: string;
-            commit_sha?: string;
+            commit_sha?: components["schemas"]["GitCommit"];
             tag_verified?: boolean;
             manifest_url?: string;
             manifest_sha256?: string;
@@ -2078,7 +2080,7 @@ export interface components {
             /**
              * @description Machine-readable reason of a failed, warned or skipped row. By check:
              *     `repo_access`: repo_private, repo_archived, repo_permission, owner_mismatch;
-             *     `tag`: not_a_tag, tag_not_found;
+             *     `tag`: not_a_tag, tag_not_found, tag_unusable;
              *     `manifest`: manifest_missing, manifest_unreadable, too_large;
              *     `consent`: consent_missing, consent_invalid, consent_publisher;
              *     `policy`: name_taken, name_reserved, name_changed, repo_changed, publisher_changed, kind_changed, version_invalid,
@@ -2569,7 +2571,7 @@ export interface components {
             repo: string;
             /** @description The tag. */
             ref: string;
-            commit: string;
+            commit: components["schemas"]["GitCommit"];
             manifest_sha256: components["schemas"]["Sha256"];
             wasm_sha256?: components["schemas"]["Sha256"];
             ui_sha256?: components["schemas"]["Sha256"];

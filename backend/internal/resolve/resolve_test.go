@@ -659,6 +659,22 @@ func TestResolve_ALanguagePack(t *testing.T) {
 	}
 }
 
+// A tag GitHub answered something unusable for fails the check with the
+// reason, at once: the pipeline used to try it for an hour and then blame
+// GitHub or the network.
+func TestResolve_ATagThatNamesNoUsableCommitFailsAtOnce(t *testing.T) {
+	f := newFake(t)
+	f.addRepo("o/odd", 5, 6, nil)
+	f.tags["o/odd@v1"] = strings.Repeat("c", 52)
+	_, checks, err := f.resolver(t, nil, Limits{}).Resolve(context.Background(), domain.ResolveRequest{Repo: "o/odd", Ref: "v1", Publisher: "p"})
+	if err != nil || statuses(checks) != "repo_access=passed tag=failed(tag_unusable)" {
+		t.Fatalf("%v %s", err, statuses(checks))
+	}
+	if m := last(checks).Message; !strings.Contains(m, strings.Repeat("c", 52)) || !strings.Contains(m, "v1") {
+		t.Errorf("message %q", m)
+	}
+}
+
 func TestResolve_MediaRules(t *testing.T) {
 	ctx := context.Background()
 	for name, c := range map[string]struct {

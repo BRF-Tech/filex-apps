@@ -186,12 +186,16 @@ func TestGitHubOAuthAndPermissions(t *testing.T) {
 		t.Fatalf("annotated tag: %v", ref)
 	}
 	_, tagObj := get("/repos/e2e-pub-chromium/hello/git/tags/"+obj["sha"].(string), "")
-	if tagObj["object"].(map[string]any)["sha"] != fakeSHA("commit", "e2e-pub-chromium/hello", "v1.0.0") {
+	if tagObj["object"].(map[string]any)["sha"] != fx.repo("e2e-pub-chromium", "hello").fakeSHA("commit", "v1.0.0") {
 		t.Fatalf("peeled tag: %v", tagObj)
 	}
 	_, light := get("/repos/e2e-pub-chromium/lang-e2e/git/ref/tags/v0.1.0", "")
 	if light["object"].(map[string]any)["type"] != "commit" {
 		t.Fatalf("lightweight tag: %v", light)
+	}
+	// The language packs are repositories of git's SHA-256 object format.
+	if sha, _ := light["object"].(map[string]any)["sha"].(string); len(sha) != 64 {
+		t.Fatalf("a SHA-256 repository's commit: %q", sha)
 	}
 	_, contents := get("/repos/e2e-pub-chromium/hello/contents/.filex-apps.json?ref=v1.0.0", "")
 	raw, _ := base64.StdEncoding.DecodeString(strings.ReplaceAll(contents["content"].(string), "\n", ""))

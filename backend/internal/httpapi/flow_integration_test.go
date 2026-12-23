@@ -63,7 +63,9 @@ func pngOf(w, h int) []byte {
 
 // fakeResolver plays the validator lane's resolver: it reads nothing,
 // stores the icon through the real media sink and resolves every tag
-// "vX" of alice/filex-hello to version X.
+// "vX" of alice/filex-hello to version X. The repository uses git's SHA-256
+// object format: its commit ids are 64 hex digits (the SHA-1 ones are in
+// every seeded version).
 type fakeResolver struct {
 	sink pipeline.MediaSink
 	wasm string
@@ -71,6 +73,9 @@ type fakeResolver struct {
 	// admin is the token GitHub says administers alice/filex-hello.
 	admin string
 }
+
+// helloCommit is the commit every tag of alice/filex-hello names.
+var helloCommit = strings.Repeat("5a", 32)
 
 // RepoAccess plays check 1 with the submitter's token.
 func (f *fakeResolver) RepoAccess(ctx context.Context, repo, userToken string) (*ghapi.Repo, domain.CheckResult, error) {
@@ -99,7 +104,7 @@ func (f *fakeResolver) Resolve(ctx context.Context, req domain.ResolveRequest) (
 	}
 	res := &domain.Resolution{
 		RepoOwner: "alice", RepoName: "filex-hello", RepoID: 9001, OwnerID: 1, OwnerType: "User", Ref: req.Ref,
-		CommitSHA: strings.Repeat("c", 40), ManifestURL: "https://raw.githubusercontent.com/alice/filex-hello/" + strings.Repeat("c", 40) + "/filex-app.json",
+		CommitSHA: helloCommit, ManifestURL: "https://raw.githubusercontent.com/alice/filex-hello/" + helloCommit + "/filex-app.json",
 		ManifestSHA256: sha(manifest), Manifest: manifest, Name: "hello", Version: version, Kind: domain.KindApp,
 		FilexRange: ">=0.49.0", Permissions: []string{"files:read"}, Languages: []string{"en", "tr"}, License: "MIT",
 		Wasm:        &domain.Artifact{URL: "https://github.com/alice/filex-hello/releases/download/" + req.Ref + "/hello.wasm", SHA256: f.wasm, Size: 1234},
@@ -538,6 +543,9 @@ func TestFullFlow(t *testing.T) {
 		t.Fatalf("listing = %+v", app)
 	}
 	v := app.Versions[0]
+	if v.Commit != helloCommit {
+		t.Fatalf("the index pins commit %q, want %q", v.Commit, helloCommit)
+	}
 	art := artifactKey(t, doc)
 	if v.Wasm == nil || signing.Verify(art, v.Wasm.SHA256, v.Wasm.Sig) != nil || signing.Verify(art, v.Manifest.SHA256, v.Manifest.Sig) != nil {
 		t.Fatalf("artifact signatures do not verify: %+v", v)
@@ -572,8 +580,13 @@ func TestFullFlow(t *testing.T) {
 		t.Fatalf("app page: %d %s", page.status, page.body)
 	}
 	vd := anon.get("/api/v1/apps/hello/versions/1.0.0")
-	if vd.status != http.StatusOK || !strings.Contains(string(vd.body), "Reads the files it is opened on") {
+	if vd.status != http.StatusOK || !strings.Contains(string(vd.body), "Reads the files it is opened on") || !strings.Contains(string(vd.body), `"commit":"`+helloCommit+`"`) {
 		t.Fatalf("version page: %d %s", vd.status, vd.body)
+	}
+	// The install link hands the filex the same commit.
+	link := createIntent(t, pubc, map[string]any{"app": "hello", "filex_url": "https://files.example.com"})
+	if p := s.readIntent(t, link.Token); p.Commit != helloCommit || p.Ref != "v1.0.0" {
+		t.Fatalf("intent pins %q at %q", p.Commit, p.Ref)
 	}
 	// The approval recorded the kinds of file it works with (0007): the
 	// version's page lists them and the file-type search finds it.

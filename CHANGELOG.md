@@ -4,6 +4,22 @@ Each release is a signed tag `v<version>` and the image `ghcr.io/brf-tech/filex-
 ([DEPLOY.md](docs/DEPLOY.md#deploying-a-new-version)). Migrations are listed when a release has
 them; a release without one runs on the previous schema and the previous release runs on its schema.
 
+## [Unreleased]
+
+Migration `0012_sha256_commits` (it only widens a check on `app_versions.commit_sha`). The previous
+release runs on the new schema, so rolling back needs nothing but the image.
+
+### Fixed
+
+- **Repositories of git's SHA-256 object format can be listed.** Their commit ids are 64 hex digits;
+  the store took 40 only, so every submission from one failed with `resolve_error`. The resolver, the
+  database and the contract (`GitCommit` in `api/openapi.yaml`: the index, the install link, the
+  version and submission pages) now take both, with the pattern filex has used since 0.52.0. A
+  submission that failed this way goes through with "Run the checks again" on its page.
+- **A tag the store cannot use fails at once, with the reason.** A tag of a tree or a blob, one nested
+  too deep, or an id that is no commit id was tried for about 65 minutes like an outage and then
+  blamed on GitHub or the network. It is now the `tag` check's own failure, `tag_unusable`.
+
 ## [0.1.2] - 2026-11-12
 
 No migration. Deploy as usual; rolling back to 0.1.1 needs nothing but the image.

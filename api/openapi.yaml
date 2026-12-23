@@ -1888,6 +1888,11 @@ components:
       description: A localised string; keys are language tags, English always present.
       additionalProperties: { type: string }
 
+    GitCommit:
+      type: string
+      pattern: '^[0-9a-f]{40}([0-9a-f]{24})?$'
+      description: A full git commit id, lower-case hex - 40 digits (SHA-1), or 64 in a repository of git's SHA-256 object format.
+
     Sha256:
       type: string
       pattern: '^[0-9a-f]{64}$'
@@ -2020,7 +2025,7 @@ components:
       properties:
         version: { type: string }
         ref: { type: string, description: The tag. }
-        commit: { type: string, pattern: '^[0-9a-f]{40}$' }
+        commit: { $ref: '#/components/schemas/GitCommit' }
         filex: { type: string, description: 'The manifest''s filex range (`>=0.49.0`); empty = any.' }
         published_at: { type: string, format: date }
         manifest: { $ref: '#/components/schemas/IndexArtifact' }
@@ -2381,7 +2386,7 @@ components:
         - type: object
           required: [commit, manifest, permissions, languages, engines, install, file_types, conversions]
           properties:
-            commit: { type: string }
+            commit: { $ref: '#/components/schemas/GitCommit' }
             manifest: { $ref: '#/components/schemas/IndexArtifact' }
             wasm: { $ref: '#/components/schemas/IndexArtifact' }
             ui: { $ref: '#/components/schemas/IndexArtifact' }
@@ -2694,7 +2699,7 @@ components:
         owner_id: { type: integer }
         owner_type: { type: string }
         ref: { type: string }
-        commit_sha: { type: string }
+        commit_sha: { $ref: '#/components/schemas/GitCommit' }
         tag_verified: { type: boolean }
         manifest_url: { type: string }
         manifest_sha256: { type: string }
@@ -2742,7 +2747,7 @@ components:
           description: |
             Machine-readable reason of a failed, warned or skipped row. By check:
             `repo_access`: repo_private, repo_archived, repo_permission, owner_mismatch;
-            `tag`: not_a_tag, tag_not_found;
+            `tag`: not_a_tag, tag_not_found, tag_unusable;
             `manifest`: manifest_missing, manifest_unreadable, too_large;
             `consent`: consent_missing, consent_invalid, consent_publisher;
             `policy`: name_taken, name_reserved, name_changed, repo_changed, publisher_changed, kind_changed, version_invalid,
@@ -3241,7 +3246,7 @@ components:
         version: { type: string }
         repo: { type: string, description: '`owner/name` on GitHub.' }
         ref: { type: string, description: The tag. }
-        commit: { type: string, pattern: '^[0-9a-f]{40}$' }
+        commit: { $ref: '#/components/schemas/GitCommit' }
         manifest_sha256: { $ref: '#/components/schemas/Sha256' }
         wasm_sha256: { $ref: '#/components/schemas/Sha256' }
         ui_sha256: { $ref: '#/components/schemas/Sha256' }

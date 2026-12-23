@@ -72,6 +72,10 @@ var (
 	ErrNotATag = errors.New("the ref is a branch, not a tag")
 	// ErrBadRepo: "owner/name" is not a repository name.
 	ErrBadRepo = errors.New("not a GitHub repository name")
+	// ErrTagUnusable: GitHub answered about the tag, and the answer is not one
+	// a version can be pinned to: it names no commit, or an id that is not a
+	// git commit id. Asking again gives the same answer.
+	ErrTagUnusable = errors.New("the tag cannot be used")
 	// ErrBadCredentials: GitHub refused the token itself (401, or the 403 it
 	// answers for a token that has been revoked or has expired). It says
 	// nothing about the repository, so a caller must never read it as
@@ -107,7 +111,7 @@ func Retryable(err error) bool {
 		return false
 	}
 	if errors.Is(err, ErrNotFound) || errors.Is(err, ErrNotATag) || errors.Is(err, ErrBadRepo) ||
-		errors.Is(err, ErrBadCredentials) {
+		errors.Is(err, ErrBadCredentials) || errors.Is(err, ErrTagUnusable) {
 		return false
 	}
 	var rl *RateLimitError
@@ -706,7 +710,8 @@ type gitTag struct {
 }
 
 // ResolveTag resolves a tag to the commit it names, peeling annotated tags.
-// A ref that names a branch is ErrNotATag; neither is ErrNotFound.
+// A ref that names a branch is ErrNotATag; neither is ErrNotFound; a tag that
+// leads to no commit id is ErrTagUnusable.
 func (c *Client) ResolveTag(ctx context.Context, token, owner, name, tag string) (*Tag, error) {
 	tag = strings.TrimPrefix(strings.TrimSpace(tag), "refs/tags/")
 	if tag == "" || strings.ContainsAny(tag, " ~^:?*[\\") || strings.Contains(tag, "..") {
@@ -736,7 +741,7 @@ func (c *Client) ResolveTag(ctx context.Context, token, owner, name, tag string)
 	sha, typ := ref.Object.SHA, ref.Object.Type
 	for depth := 0; typ == "tag"; depth++ {
 		if depth >= 5 {
-			return nil, fmt.Errorf("tag %s: more than 5 nested tag objects", tag)
+			return nil, fmt.Errorf("%w: %s has more than 5 nested tag objects", ErrTagUnusable, tag)
 		}
 		var obj gitTag
 		if err := c.apiGet(ctx, token, base+"/tags/"+url.PathEscape(sha), &obj); err != nil {
@@ -751,16 +756,20 @@ func (c *Client) ResolveTag(ctx context.Context, token, owner, name, tag string)
 		sha, typ = obj.Object.SHA, obj.Object.Type
 	}
 	if typ != "commit" {
-		return nil, fmt.Errorf("tag %s names a %s, not a commit", tag, typ)
+		return nil, fmt.Errorf("%w: %s names a %s, not a commit", ErrTagUnusable, tag, typ)
 	}
-	if !shaRe.MatchString(sha) {
-		return nil, fmt.Errorf("tag %s: GitHub answered a commit %q that is not a sha", tag, sha)
+	if !commitRe.MatchString(sha) {
+		return nil, fmt.Errorf("%w: GitHub answered %q as the commit of %s, which is neither a SHA-1 nor a SHA-256 commit id", ErrTagUnusable, sha, tag)
 	}
 	out.Commit = sha
 	return out, nil
 }
 
-var shaRe = regexp.MustCompile(`^[0-9a-f]{40}$`)
+// commitRe: a full git object id, lower-case: 40 hex digits (SHA-1) or 64 (a
+// repository made with git's SHA-256 object format). filex holds an install
+// link's commit to the same pattern; so do the database (0012) and the
+// contract (api/openapi.yaml, GitCommit).
+var commitRe = regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`)
 
 // escapeRefPath escapes each segment of a ref name (a tag may contain "/").
 func escapeRefPath(ref string) string {
