@@ -4,10 +4,10 @@ Each release is a signed tag `v<version>` and the image `ghcr.io/brf-tech/filex-
 ([DEPLOY.md](docs/DEPLOY.md#deploying-a-new-version)). Migrations are listed when a release has
 them; a release without one runs on the previous schema and the previous release runs on its schema.
 
-## [Unreleased]
+## [0.1.3] - 2026-12-23
 
-Migration `0012_sha256_commits` (it only widens a check on `app_versions.commit_sha`). The previous
-release runs on the new schema, so rolling back needs nothing but the image.
+Migration `0012_sha256_commits` (it only widens a check on `app_versions.commit_sha`). Deploy as usual;
+0.1.2 runs on the new schema, so rolling back to it needs nothing but the image.
 
 ### Fixed
 
