@@ -717,7 +717,7 @@ func TestResolve_MediaRules(t *testing.T) {
 }
 
 func TestDerivedPermissions_AreFilexsOwn(t *testing.T) {
-	for _, id := range []string{"ui", "ui:package-fetch", "ui:download", "ui:eval", "ui:wasm-eval", "ui:frame-package", "ui:connect-blob", "ui:print", "ui-viewer:.drawio", "ui-viewer:image/png", "ui-new:.drawio", "ui-net:style:https://fonts.example/a.css", "thumbnail:.jar", "files:e2e-plaintext", "files:co-edit", "office-engine"} {
+	for _, id := range []string{"ui", "ui:package-fetch", "ui:download", "ui:eval", "ui:wasm-eval", "ui:frame-package", "ui:connect-blob", "ui:print", "ui:camera", "ui-viewer:.drawio", "ui-viewer:image/png", "ui-new:.drawio", "ui-net:style:https://fonts.example/a.css", "thumbnail:.jar", "files:e2e-plaintext", "files:co-edit", "office-engine"} {
 		if !IsDerivedPermission(id) {
 			t.Errorf("%s is derived", id)
 		}

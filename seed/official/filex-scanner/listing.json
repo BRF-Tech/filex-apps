@@ -6,5 +6,8 @@
   },
   "description": "description.md",
   "icon": "icon.png",
-  "screenshots": []
+  "screenshots": [
+    {"path": "screenshots/pages.png", "caption": {"en": "Three pages photographed on a table, found, made flat and cleared, ready to be saved as one PDF"}},
+    {"path": "screenshots/corners.png", "caption": {"en": "Setting the corners of a page by hand, with a magnifier under the finger"}}
+  ]
 }
