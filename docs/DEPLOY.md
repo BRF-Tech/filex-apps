@@ -169,7 +169,7 @@ store holds them to filex's own rules at the `manifest` check and shows them on 
 0.63 added streaming media: `media:stream`, declared (the app opens a stream of a video, the file as
 it is or a conversion by filex's ffmpeg), and `ui.media_stream` (the derived `ui:media-stream`: the
 app's interface may play those streams); the validator's comparison needs nothing new for either.
-0.74.4 added `ui.camera` (the derived `ui:camera`: the interface may ask for pictures, which the person
+0.75 added `ui.camera` (the derived `ui:camera`: the interface may ask for pictures, which the person
 takes in filex's own camera dialog); it needs nothing new either.
 
 ## The plugin validator

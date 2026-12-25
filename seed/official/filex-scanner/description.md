@@ -20,7 +20,7 @@ pictures you keep. It reads none of your files and changes none.
 Where your filex reads the text in pictures (OCR), it reads the saved PDF as
 any other, and you can search for what is on the paper.
 
-Needs filex 0.74.4 or later; the camera needs filex over https. English and
+Needs filex 0.75 or later; the camera needs filex over https. English and
 Turkish.
 
 Source and issues:
