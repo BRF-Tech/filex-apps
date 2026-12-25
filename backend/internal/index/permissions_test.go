@@ -69,7 +69,7 @@ func TestBuild_AVersionListsFilexsReviewNotTheDeclaredListAlone(t *testing.T) {
 	}
 }
 
-// An app that takes pictures (filex 0.75): `ui.camera` is in no declared list,
+// An app that takes pictures (filex 0.74.4): `ui.camera` is in no declared list,
 // and the store has to say it all the same.
 func TestBuild_TheCameraIsListedThoughOnlyDerived(t *testing.T) {
 	rows, err := json.Marshal([]domain.PermissionRow{
@@ -78,7 +78,7 @@ func TestBuild_TheCameraIsListedThoughOnlyDerived(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v := store.Version{Version: "0.1.0", FilexRange: ">=0.75.0", Permissions: []string{"files:write"}, PermissionRows: rows}
+	v := store.Version{Version: "0.1.0", FilexRange: ">=0.74.4", Permissions: []string{"files:write"}, PermissionRows: rows}
 	if got := strings.Join(buildVersion(v).Permissions, ","); got != "files:write,ui,ui:camera" {
 		t.Fatalf("permissions = %s, want the camera among them", got)
 	}
