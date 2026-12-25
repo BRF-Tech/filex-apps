@@ -1,0 +1,10 @@
+{
+  "publisher": "brf-tech",
+  "categories": ["documents", "productivity"],
+  "summary": {
+    "en": "Scans papers with your phone's or computer's camera: finds the edges of each page, makes it flat and clear, and saves all the pages as one PDF. Everything is done in your browser."
+  },
+  "description": "description.md",
+  "icon": "icon.png",
+  "screenshots": []
+}

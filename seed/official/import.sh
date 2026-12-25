@@ -50,6 +50,7 @@ repo_of() {
     filex-office-editor) echo BRF-Tech/filex-office-editor ;;
     filex-shortlink) echo BRF-Tech/filex-shortlink ;;
     filex-video) echo BRF-Tech/filex-video ;;
+    filex-scanner) echo BRF-Tech/filex-scanner ;;
     filex-folder-colors) echo BRF-Tech/filex-folder-colors ;;
     filex-lang-es) echo BRF-Tech/filex-lang-es ;;
     filex-lang-de) echo BRF-Tech/filex-lang-de ;;
@@ -70,6 +71,7 @@ app_of() {
     filex-office-editor) echo office-editor ;;
     filex-shortlink) echo shortlink ;;
     filex-video) echo video ;;
+    filex-scanner) echo scanner ;;
     filex-folder-colors) echo folder-colors ;;
     filex-lang-es) echo lang-es ;;
     filex-lang-de) echo lang-de ;;
