@@ -2,11 +2,12 @@
   "publisher": "brf-tech",
   "categories": ["documents", "productivity"],
   "summary": {
-    "en": "Scans papers with your phone's or computer's camera: finds the edges of each page, makes it flat and clear, and saves all the pages as one PDF. Everything is done in your browser."
+    "en": "Scans papers with your phone's or computer's camera, or from a picture already in filex: finds the edges of each page, makes it flat and clear, and saves all the pages as one PDF. Everything is done in your browser."
   },
   "description": "description.md",
   "icon": "icon.png",
   "screenshots": [
+    {"path": "screenshots/from-menu.png", "caption": {"en": "A picture opened from its menu in filex, with the edges of the paper already found"}},
     {"path": "screenshots/pages.png", "caption": {"en": "Three pages photographed on a table, found, made flat and cleared, ready to be saved as one PDF"}},
     {"path": "screenshots/corners.png", "caption": {"en": "Setting the corners of a page by hand, with a magnifier under the finger"}}
   ]
